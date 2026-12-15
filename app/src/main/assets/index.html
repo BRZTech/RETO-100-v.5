@@ -1,0 +1,2087 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" id="metaThemeColor" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Reto 100 CLP" />
+  <title>Reto 100 Casillas · Ahorro CLP</title>
+  <style>
+    :root {
+      --bg: #f3f6f8;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #ccfbf1;
+      --primary-soft: rgba(15, 118, 110, 0.12);
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.15);
+      --paid-bg: #10b981;
+      --paid-border: #059669;
+      --paid-text: #ffffff;
+      --highlight-bg: #fef3c7;
+      --highlight-border: #f59e0b;
+      --danger: #ef4444;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --nav-height: 68px;
+    }
+
+    body.dark {
+      --bg: #0b1120;
+      --surface: #1e293b;
+      --surface-2: #151e30;
+      --border: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #14b8a6;
+      --primary-dark: #0d9488;
+      --primary-light: rgba(20, 184, 166, 0.18);
+      --primary-soft: rgba(20, 184, 166, 0.15);
+      --accent: #fbbf24;
+      --accent-soft: rgba(251, 191, 36, 0.16);
+      --paid-bg: #059669;
+      --paid-border: #10b981;
+      --paid-text: #ffffff;
+      --highlight-bg: rgba(245, 158, 11, 0.25);
+      --highlight-border: #fbbf24;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 16px) + 18px);
+      min-height: 100vh;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: calc(env(safe-area-inset-top, 10px) + 10px) 16px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), #059669);
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 2px 8px rgba(15, 118, 110, 0.3);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .reminder-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-soft);
+      color: #b45309;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    body.dark .reminder-pill {
+      color: #fbbf24;
+    }
+
+    .reminder-pill:active {
+      transform: scale(0.96);
+    }
+
+    .reminder-pill.off {
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border-color: var(--border);
+    }
+
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 14px 14px 24px;
+    }
+
+    .tab-pane {
+      display: none;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, #0f766e 0%, #065f46 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      right: -30px;
+      top: -30px;
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .hero-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.85;
+      font-weight: 700;
+    }
+
+    .hero-amount {
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      margin-top: 2px;
+    }
+
+    .streak-badge {
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(4px);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .progress-wrap {
+      background: rgba(0, 0, 0, 0.25);
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #34d399, #fde047);
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      padding-top: 10px;
+      font-size: 12px;
+    }
+
+    .hero-stat span {
+      display: block;
+      opacity: 0.8;
+      font-size: 11px;
+    }
+
+    .hero-stat strong {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .suggester-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .input-group {
+      position: relative;
+      flex: 1;
+    }
+
+    .input-prefix {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    input[type="number"],
+    input[type="text"],
+    input[type="time"],
+    select {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 15px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .input-group input {
+      padding-left: 26px;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #1e293b;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.12);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .suggestions-list {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .suggestion-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+    }
+
+    .suggestion-item.active-hl {
+      border-color: var(--accent);
+      background: var(--highlight-bg);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .chips-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .chips-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .board-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .board-actions .btn {
+      flex: 1;
+    }
+
+    .grid-board {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+    }
+
+    @media (min-width: 440px) {
+      .grid-board {
+        grid-template-columns: repeat(6, 1fr);
+      }
+    }
+
+    .cell {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 4px;
+      min-height: 54px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      position: relative;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .cell:active {
+      transform: scale(0.94);
+    }
+
+    .cell-num {
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .cell-val {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 3px;
+      letter-spacing: -0.02em;
+    }
+
+    .cell.paid {
+      background: var(--paid-bg);
+      border-color: var(--paid-border);
+      color: var(--paid-text);
+    }
+
+    .cell.paid .cell-val {
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .cell.paid::after {
+      content: "✓";
+      position: absolute;
+      top: 3px;
+      right: 5px;
+      font-size: 10px;
+      font-weight: 900;
+      opacity: 0.9;
+    }
+
+    .cell.highlighted {
+      background: var(--highlight-bg);
+      border-color: var(--highlight-border);
+      animation: pulseCell 1.2s infinite;
+    }
+
+    @keyframes pulseCell {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .cell.hidden-by-filter {
+      display: none;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+
+    .history-item:last-child {
+      border-bottom: none;
+    }
+
+    .history-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .history-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .history-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .history-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-amount {
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--paid-bg);
+      text-align: right;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-box-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stat-box-val {
+      font-size: 20px;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .tier-row {
+      margin-bottom: 12px;
+    }
+
+    .tier-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .tier-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .tier-bar-bg {
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .tier-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .form-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .preset-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 0;
+    }
+
+    .toggle {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      background: var(--border);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .toggle-slider::before {
+      content: "";
+      position: absolute;
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+
+    .toggle input:checked + .toggle-slider {
+      background: var(--primary);
+    }
+
+    .toggle input:checked + .toggle-slider::before {
+      transform: translateX(20px);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 50;
+      box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+    }
+
+    .nav-btn svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 12px;
+    }
+
+    @media (min-width: 500px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      color: var(--text);
+      width: 100%;
+      max-width: 440px;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+      animation: slideUp 0.2s ease;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .close-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .modal-actions .btn {
+      flex: 1;
+      padding: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    body.dark .toast {
+      background: #f8fafc;
+      color: #0f172a;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .info-banner {
+      background: var(--primary-soft);
+      border: 1px solid rgba(15, 118, 110, 0.25);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+  <div id="toast" class="toast"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">100</div>
+      <div>
+        <div class="brand-title">Reto 100 Casillas</div>
+        <div class="brand-sub" id="headerSubtitle">Base: $200 CLP · Meta: $1.010.000</div>
+      </div>
+    </div>
+    <button type="button" class="reminder-pill" id="reminderPill" onclick="openReminderModal()">
+      <span>🔔</span>
+      <span id="reminderPillText">Hoy: 14:30</span>
+    </button>
+  </header>
+
+  <main class="container">
+    <section id="tab-board" class="tab-pane active">
+      <div class="hero-card">
+        <div class="hero-top">
+          <div>
+            <div class="hero-label">Total Ahorrado</div>
+            <div class="hero-amount" id="heroSaved">$0</div>
+          </div>
+          <div class="streak-badge" id="streakBadge">🔥 0 días</div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar" id="heroProgressBar"></div>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <span>Progreso</span>
+            <strong id="heroPercent">0%</strong>
+          </div>
+          <div class="hero-stat">
+            <span>Casillas</span>
+            <strong id="heroCount">0 / 100</strong>
+          </div>
+          <div class="hero-stat">
+            <span>Falta</span>
+            <strong id="heroRemaining">$1.010.000</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">💡 ¿Cuánto tienes hoy para ahorrar?</div>
+          <button type="button" class="btn btn-secondary btn-sm" id="clearHighlightBtn" style="display:none;" onclick="clearHighlights()">Limpiar</button>
+        </div>
+        <div class="suggester-row">
+          <div class="input-group">
+            <span class="input-prefix">$</span>
+            <input type="number" id="suggesterInput" placeholder="Ej: 12000" min="1" step="100" oninput="handleSuggest()" />
+          </div>
+          <button type="button" class="btn btn-primary" onclick="handleSuggest()">Buscar</button>
+        </div>
+        <div id="suggestionsList" class="suggestions-list"></div>
+      </div>
+
+      <div class="toolbar">
+        <div class="chips-scroll" id="filterChips">
+          <button type="button" class="chip active" data-filter="all" onclick="setFilter('all')">Todas</button>
+          <button type="button" class="chip" data-filter="free" onclick="setFilter('free')">Libres</button>
+          <button type="button" class="chip" data-filter="paid" onclick="setFilter('paid')">Pagadas</button>
+          <button type="button" class="chip" data-filter="low" onclick="setFilter('low')">Suaves</button>
+          <button type="button" class="chip" data-filter="mid" onclick="setFilter('mid')">Medias</button>
+          <button type="button" class="chip" data-filter="high" onclick="setFilter('high')">Altas</button>
+        </div>
+        <div class="board-actions">
+          <button type="button" class="btn btn-accent" onclick="pickRandomCell()">🎲 Elegir al azar</button>
+          <button type="button" class="btn btn-secondary" id="toggleAmountsBtn" onclick="toggleShowAmounts()">👁️ Ocultar $</button>
+        </div>
+      </div>
+
+      <div class="grid-board" id="gridBoard"></div>
+    </section>
+
+    <section id="tab-history" class="tab-pane">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📜 Historial de Aportes</div>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="shareProgress()">📤 Compartir</button>
+        </div>
+        <div class="form-group">
+          <input type="text" id="historySearch" placeholder="Buscar por casilla, monto o nota..." oninput="renderHistory()" />
+        </div>
+        <div id="historyList"></div>
+      </div>
+    </section>
+
+    <section id="tab-stats" class="tab-pane">
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-box-label">🔥 Racha Actual</div>
+          <div class="stat-box-val" id="statStreak">0 días</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-label">🏆 Mejor Racha</div>
+          <div class="stat-box-val" id="statBestStreak">0 días</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-label">💰 Aporte Promedio</div>
+          <div class="stat-box-val" id="statAvg">$0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-label">📅 Meta Estimada</div>
+          <div class="stat-box-val" id="statEta" style="font-size:15px;">Inicia hoy</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📊 Avance por Nivel de Casilla</div>
+        </div>
+        <div id="tierStatsContainer"></div>
+      </div>
+    </section>
+
+    <section id="tab-settings" class="tab-pane">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">⚙️ Configuración del Reto</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Multiplicador diario (CLP)</label>
+          <div class="preset-row">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="setMultiplierPreset(100)">$100</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="setMultiplierPreset(200)">$200</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="setMultiplierPreset(500)">$500</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="setMultiplierPreset(1000)">$1.000</button>
+          </div>
+          <div class="input-group">
+            <span class="input-prefix">$</span>
+            <input type="number" id="settingMultiplier" min="1" step="50" onchange="saveSettingsFromInputs()" />
+          </div>
+          <div class="form-hint" id="settingGoalPreview">Meta total con 100 casillas: $1.010.000</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Cantidad de casillas</label>
+          <div class="preset-row">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="setCountPreset(50)">50</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="setCountPreset(100)">100</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="setCountPreset(200)">200</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="setCountPreset(365)">365</button>
+          </div>
+          <input type="number" id="settingCount" min="10" max="500" onchange="saveSettingsFromInputs()" />
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🔔 Recordatorio Diario Aleatorio</div>
+        </div>
+        <div class="switch-row">
+          <div>
+            <div style="font-weight:700; font-size:13px;">Activar alerta diaria</div>
+            <div style="font-size:11px; color:var(--text-muted);">Sortea 1 hora cada día dentro de tu rango</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="settingReminderEnabled" checked onchange="saveSettingsFromInputs()" />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;">
+          <div>
+            <label class="form-label">Desde</label>
+            <input type="time" id="settingReminderStart" value="08:00" onchange="saveSettingsFromInputs()" />
+          </div>
+          <div>
+            <label class="form-label">Hasta</label>
+            <input type="time" id="settingReminderEnd" value="21:00" onchange="saveSettingsFromInputs()" />
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <button type="button" class="btn btn-secondary btn-block" onclick="openReminderModal()">Configurar alarma y Calendario (.ics)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📱 Apariencia y Respaldo</div>
+        </div>
+        <div class="switch-row" style="margin-bottom:10px;">
+          <div>
+            <div style="font-weight:700; font-size:13px;">Modo Oscuro</div>
+            <div style="font-size:11px; color:var(--text-muted);">Reduce el brillo en pantalla</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="settingDarkMode" onchange="toggleDarkMode(this.checked)" />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button type="button" class="btn btn-secondary" onclick="exportBackup()">⬇️ Exportar JSON</button>
+            <button type="button" class="btn btn-secondary" onclick="document.getElementById('importFileInput').click()">⬆️ Importar JSON</button>
+            <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" onchange="importBackup(event)" />
+          </div>
+          <button type="button" class="btn btn-danger btn-block" onclick="resetAllProgress()">🗑️ Reiniciar todo el progreso</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-tab="board" onclick="switchTab('board')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span>Tablero</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="history" onclick="switchTab('history')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
+      <span>Historial</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="stats" onclick="switchTab('stats')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+      <span>Estadísticas</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Ajustes</span>
+    </button>
+  </nav>
+
+  <div class="modal-backdrop" id="cellModalBackdrop" onclick="closeModalOnBackdrop(event, 'cellModalBackdrop')">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title" id="cellModalTitle">Casilla #1</div>
+        <button type="button" class="close-btn" onclick="closeModal('cellModalBackdrop')">✕</button>
+      </div>
+      <div style="background:var(--surface-2); padding:14px; border-radius:12px; border:1px solid var(--border); margin-bottom:14px; text-align:center;">
+        <div style="font-size:12px; color:var(--text-muted); font-weight:700;">MONTO A GUARDAR</div>
+        <div style="font-size:28px; font-weight:900; color:var(--primary);" id="cellModalAmount">$200</div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:4px;" id="cellModalStatus">Disponible</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nota o medio de ahorro (opcional)</label>
+        <input type="text" id="cellModalNote" placeholder="Ej: Efectivo alcancía, CuentaRUT, vuelto..." />
+      </div>
+      <div class="modal-actions" id="cellModalActions"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="reminderModalBackdrop" onclick="closeModalOnBackdrop(event, 'reminderModalBackdrop')">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title">🔔 Recordatorio Aleatorio</div>
+        <button type="button" class="close-btn" onclick="closeModal('reminderModalBackdrop')">✕</button>
+      </div>
+      <div class="info-banner">
+        Cada día se sortea automáticamente una hora al azar entre las <strong id="remWindowText">08:00 y 21:00 hrs</strong> para que el ahorro sea espontáneo.
+      </div>
+      <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:16px; text-align:center; margin-bottom:14px;">
+        <div style="font-size:12px; font-weight:700; color:var(--text-muted);">HORA SORTEADA PARA HOY</div>
+        <div style="font-size:34px; font-weight:900; color:var(--primary); margin:4px 0;" id="remModalTime">14:30</div>
+        <div style="font-size:12px; color:var(--text-muted);" id="remModalStatusText">Activo</div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button type="button" class="btn btn-secondary btn-block" onclick="rerollTodayReminder()">🎲 Re-sortear hora de hoy</button>
+        <button type="button" class="btn btn-primary btn-block" onclick="downloadCalendarIcs()">📅 Descargar Alerta Calendario (.ics)</button>
+        <button type="button" class="btn btn-accent btn-block" onclick="testReminderNotification()">🔊 Probar aviso ahora</button>
+      </div>
+      <p style="font-size:11px; color:var(--text-muted); margin-top:10px; text-align:center;">
+        Consejo: Al descargar el archivo <strong>.ics</strong> y abrirlo en tu Android, tu app de Calendario sonará exactamente a esa hora incluso con el navegador cerrado.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "reto100_clp_v2";
+
+    const defaultState = {
+      multiplier: 200,
+      count: 100,
+      paid: {},
+      darkMode: false,
+      showAmounts: true,
+      reminder: {
+        enabled: true,
+        start: "08:00",
+        end: "21:00",
+        todayDate: "",
+        todayTime: "",
+        triggeredToday: false
+      }
+    };
+
+    let state = loadState();
+    let activeFilter = "all";
+    let highlightedCells = new Set();
+    let selectedCellNum = null;
+    let reminderCheckInterval = null;
+
+    function cloneObj(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return cloneObj(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          ...cloneObj(defaultState),
+          ...parsed,
+          paid: parsed && typeof parsed.paid === "object" && parsed.paid !== null ? parsed.paid : {},
+          reminder: {
+            ...cloneObj(defaultState.reminder),
+            ...(parsed && typeof parsed.reminder === "object" && parsed.reminder !== null ? parsed.reminder : {})
+          }
+        };
+      } catch (e) {
+        return cloneObj(defaultState);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast("Aviso: No se pudo guardar en almacenamiento local");
+      }
+    }
+
+    function formatCLP(amount) {
+      return "$" + Math.round(amount).toLocaleString("es-CL");
+    }
+
+    function formatCompactCLP(amount) {
+      if (amount >= 1000000) return "$" + (amount / 1000000).toFixed(1).replace(".0", "") + "M";
+      if (amount >= 10000) return "$" + Math.round(amount / 1000) + "k";
+      return "$" + amount.toLocaleString("es-CL");
+    }
+
+    function getTodayStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function timeToMinutes(hhmm) {
+      const parts = String(hhmm || "08:00").split(":");
+      const h = Number(parts[0]);
+      const m = Number(parts[1]);
+      return (Number.isFinite(h) ? h : 0) * 60 + (Number.isFinite(m) ? m : 0);
+    }
+
+    function minutesToTime(mins) {
+      const safe = Math.max(0, Math.min(23 * 60 + 59, Math.round(mins)));
+      const h = Math.floor(safe / 60);
+      const m = safe % 60;
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+    }
+
+    function ensureDailyRandomReminder(forceReroll = false) {
+      const today = getTodayStr();
+      let startMin = timeToMinutes(state.reminder.start || "08:00");
+      let endMin = timeToMinutes(state.reminder.end || "21:00");
+      if (endMin <= startMin) endMin = Math.min(23 * 60 + 59, startMin + 60);
+
+      if (forceReroll || state.reminder.todayDate !== today || !state.reminder.todayTime) {
+        const randMin = Math.floor(Math.random() * (endMin - startMin + 1)) + startMin;
+        state.reminder.todayDate = today;
+        state.reminder.todayTime = minutesToTime(randMin);
+        state.reminder.triggeredToday = false;
+        saveState();
+      }
+      updateReminderUI();
+    }
+
+    function updateReminderUI() {
+      const pill = document.getElementById("reminderPill");
+      const pillText = document.getElementById("reminderPillText");
+      const modalTime = document.getElementById("remModalTime");
+      const modalStatus = document.getElementById("remModalStatusText");
+      const winText = document.getElementById("remWindowText");
+
+      winText.textContent = `${state.reminder.start} y ${state.reminder.end} hrs`;
+
+      if (!state.reminder.enabled) {
+        pill.classList.add("off");
+        pillText.textContent = "Apagado";
+        modalTime.textContent = "--:--";
+        modalStatus.textContent = "Recordatorio desactivado en Ajustes";
+      } else {
+        pill.classList.remove("off");
+        pillText.textContent = `Hoy: ${state.reminder.todayTime}`;
+        modalTime.textContent = state.reminder.todayTime;
+        modalStatus.textContent = state.reminder.triggeredToday
+          ? "✅ Ya avisado hoy"
+          : `Programado entre ${state.reminder.start} y ${state.reminder.end}`;
+      }
+    }
+
+    function rerollTodayReminder() {
+      state.reminder.enabled = true;
+      document.getElementById("settingReminderEnabled").checked = true;
+      ensureDailyRandomReminder(true);
+      showToast(`🎲 Nueva hora hoy: ${state.reminder.todayTime} hrs`);
+    }
+
+    function playChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.08, ctx.currentTime + idx * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.11 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.11);
+          osc.stop(ctx.currentTime + idx * 0.11 + 0.36);
+        });
+      } catch (e) {}
+    }
+
+    function triggerReminderAlert(isTest = false) {
+      playChime();
+      const freeCells = [];
+      for (let i = 1; i <= state.count; i++) {
+        if (!state.paid[i]) freeCells.push(i);
+      }
+      const sample = freeCells.length
+        ? freeCells[Math.floor(Math.random() * freeCells.length)]
+        : null;
+      const bodyMsg = sample
+        ? `¡Hora de ahorrar! ¿Marcamos hoy la casilla #${sample} (${formatCLP(sample * state.multiplier)})?`
+        : "¡Felicidades! Ya completaste todas tus casillas de ahorro.";
+
+      showToast("🔔 " + bodyMsg);
+
+      if ("Notification" in window) {
+        if (Notification.permission === "granted") {
+          new Notification("Reto 100 Casillas · Ahorro", { body: bodyMsg });
+        } else if (Notification.permission !== "denied" && isTest) {
+          Notification.requestPermission().then((perm) => {
+            if (perm === "granted") {
+              new Notification("Reto 100 Casillas · Ahorro", { body: bodyMsg });
+            }
+          });
+        }
+      }
+    }
+
+    function testReminderNotification() {
+      triggerReminderAlert(true);
+    }
+
+    function startReminderWatcher() {
+      if (reminderCheckInterval) clearInterval(reminderCheckInterval);
+      reminderCheckInterval = setInterval(() => {
+        ensureDailyRandomReminder(false);
+        if (!state.reminder.enabled || state.reminder.triggeredToday) return;
+        const now = new Date();
+        const nowMin = now.getHours() * 60 + now.getMinutes();
+        const targetMin = timeToMinutes(state.reminder.todayTime);
+        if (nowMin >= targetMin && nowMin <= targetMin + 2) {
+          state.reminder.triggeredToday = true;
+          saveState();
+          updateReminderUI();
+          triggerReminderAlert(false);
+        }
+      }, 20000);
+    }
+
+    function triggerDownload(filename, mimeType, content) {
+      try {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      } catch (_e) {
+        const dataUrl = `data:${mimeType};charset=utf-8,${encodeURIComponent(content)}`;
+        const a = document.createElement("a");
+        a.href = dataUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+    }
+
+    function downloadCalendarIcs() {
+      const today = getTodayStr().replace(/-/g, "");
+      const [hh, mm] = (state.reminder.todayTime || "14:00").split(":");
+      const dtStart = `${today}T${hh}${mm}00`;
+      const endMin = Math.min(23 * 60 + 59, timeToMinutes(state.reminder.todayTime || "14:00") + 15);
+      const endHHMM = minutesToTime(endMin).replace(":", "");
+      const dtEnd = `${today}T${endHHMM}00`;
+
+      const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Reto 100 Casillas CLP//ES",
+        "BEGIN:VEVENT",
+        `UID:reto100-${today}-${hh}${mm}@ahorroclp.local`,
+        `DTSTAMP:${today}T080000Z`,
+        `DTSTART:${dtStart}`,
+        `DTEND:${dtEnd}`,
+        "SUMMARY:💰 Ahorro Diario - Reto 100 Casillas",
+        "DESCRIPTION:Abre tu app Reto 100 Casillas y marca una casilla disponible hoy.",
+        "BEGIN:VALARM",
+        "TRIGGER:PT0M",
+        "ACTION:DISPLAY",
+        "DESCRIPTION:¡Hora de ahorrar en tu Reto 100 Casillas!",
+        "END:VALARM",
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("
+");
+
+      triggerDownload(`recordatorio_ahorro_${today}.ics`, "text/calendar;charset=utf-8", ics);
+      showToast("📅 Archivo .ics descargado. Ábrelo para agendar la alarma.");
+    }
+
+    function getGoalTotal() {
+      const n = state.count;
+      return ((n * (n + 1)) / 2) * state.multiplier;
+    }
+
+    function getSavedTotal() {
+      let sum = 0;
+      for (let i = 1; i <= state.count; i++) {
+        if (state.paid[i]) sum += i * state.multiplier;
+      }
+      return sum;
+    }
+
+    function getPaidCount() {
+      let c = 0;
+      for (let i = 1; i <= state.count; i++) {
+        if (state.paid[i]) c++;
+      }
+      return c;
+    }
+
+    function computeStreaks() {
+      const dates = new Set();
+      Object.keys(state.paid).forEach((k) => {
+        const num = Number(k);
+        if (num >= 1 && num <= state.count && state.paid[k]?.date) {
+          dates.add(String(state.paid[k].date).slice(0, 10));
+        }
+      });
+      if (dates.size === 0) return { current: 0, best: 0 };
+
+      const sorted = Array.from(dates).sort();
+      let best = 1;
+      let run = 1;
+      for (let i = 1; i < sorted.length; i++) {
+        const prev = new Date(sorted[i - 1] + "T00:00:00");
+        const curr = new Date(sorted[i] + "T00:00:00");
+        const diffDays = Math.round((curr - prev) / 86400000);
+        if (diffDays === 1) {
+          run++;
+          if (run > best) best = run;
+        } else {
+          run = 1;
+        }
+      }
+
+      const today = getTodayStr();
+      const yesterdayDate = new Date();
+      yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+      const yesterday = yesterdayDate.toISOString().slice(0, 10);
+
+      let current = 0;
+      let cursor = dates.has(today) ? today : dates.has(yesterday) ? yesterday : null;
+      while (cursor && dates.has(cursor)) {
+        current++;
+        const d = new Date(cursor + "T00:00:00");
+        d.setDate(d.getDate() - 1);
+        cursor = d.toISOString().slice(0, 10);
+      }
+      return { current, best };
+    }
+
+    function renderAll() {
+      const goal = getGoalTotal();
+      const saved = getSavedTotal();
+      const paidCount = getPaidCount();
+      const remaining = Math.max(0, goal - saved);
+      const pct = goal > 0 ? Math.min(100, (saved / goal) * 100) : 0;
+      const streaks = computeStreaks();
+
+      document.getElementById("headerSubtitle").textContent =
+        `Base: ${formatCLP(state.multiplier)} · Meta: ${formatCLP(goal)}`;
+      document.getElementById("heroSaved").textContent = formatCLP(saved);
+      document.getElementById("heroProgressBar").style.width = pct.toFixed(1) + "%";
+      document.getElementById("heroPercent").textContent = pct.toFixed(1) + "%";
+      document.getElementById("heroCount").textContent = `${paidCount} / ${state.count}`;
+      document.getElementById("heroRemaining").textContent = formatCLP(remaining);
+      document.getElementById("streakBadge").textContent = `🔥 ${streaks.current} ${streaks.current === 1 ? "día" : "días"}`;
+
+      document.getElementById("toggleAmountsBtn").textContent = state.showAmounts ? "👁️ Ocultar $" : "👁️ Ver $";
+
+      renderGrid();
+      renderHistory();
+      renderStats(streaks, saved, paidCount, goal);
+      syncSettingsUI();
+    }
+
+    function isCellVisible(num) {
+      const isPaid = Boolean(state.paid[num]);
+      const third = Math.ceil(state.count / 3);
+      if (activeFilter === "free") return !isPaid;
+      if (activeFilter === "paid") return isPaid;
+      if (activeFilter === "low") return num <= third;
+      if (activeFilter === "mid") return num > third && num <= third * 2;
+      if (activeFilter === "high") return num > third * 2;
+      return true;
+    }
+
+    function renderGrid() {
+      const board = document.getElementById("gridBoard");
+      const frag = document.createDocumentFragment();
+
+      for (let i = 1; i <= state.count; i++) {
+        const cell = document.createElement("div");
+        const isPaid = Boolean(state.paid[i]);
+        const isHl = highlightedCells.has(i);
+        const visible = isCellVisible(i);
+
+        cell.className = "cell" +
+          (isPaid ? " paid" : "") +
+          (isHl ? " highlighted" : "") +
+          (!visible ? " hidden-by-filter" : "");
+        cell.id = `cell-${i}`;
+        cell.onclick = () => openCellModal(i);
+
+        const numEl = document.createElement("div");
+        numEl.className = "cell-num";
+        numEl.textContent = i;
+        cell.appendChild(numEl);
+
+        if (state.showAmounts) {
+          const valEl = document.createElement("div");
+          valEl.className = "cell-val";
+          valEl.textContent = formatCompactCLP(i * state.multiplier);
+          cell.appendChild(valEl);
+        }
+
+        frag.appendChild(cell);
+      }
+      board.innerHTML = "";
+      board.appendChild(frag);
+    }
+
+    function setFilter(filter) {
+      activeFilter = filter;
+      document.querySelectorAll("#filterChips .chip").forEach((c) => {
+        c.classList.toggle("active", c.dataset.filter === filter);
+      });
+      renderGrid();
+    }
+
+    function toggleShowAmounts() {
+      state.showAmounts = !state.showAmounts;
+      saveState();
+      renderAll();
+    }
+
+    function pickRandomCell() {
+      const candidates = [];
+      for (let i = 1; i <= state.count; i++) {
+        if (!state.paid[i] && isCellVisible(i)) {
+          candidates.push(i);
+        }
+      }
+      if (candidates.length === 0) {
+        showToast("No hay casillas libres en este filtro.");
+        return;
+      }
+      const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+      highlightedCells = new Set([chosen]);
+      document.getElementById("clearHighlightBtn").style.display = "inline-flex";
+      renderGrid();
+      const el = document.getElementById(`cell-${chosen}`);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(() => openCellModal(chosen), 320);
+    }
+
+    function openCellModal(num) {
+      selectedCellNum = num;
+      const amount = num * state.multiplier;
+      const entry = state.paid[num];
+      const titleEl = document.getElementById("cellModalTitle");
+      const amountEl = document.getElementById("cellModalAmount");
+      const statusEl = document.getElementById("cellModalStatus");
+      const noteInput = document.getElementById("cellModalNote");
+      const actionsEl = document.getElementById("cellModalActions");
+
+      titleEl.textContent = `Casilla #${num}`;
+      amountEl.textContent = formatCLP(amount);
+
+      if (entry) {
+        const d = new Date(entry.date);
+        const validDate = !Number.isNaN(d.getTime());
+        statusEl.textContent = validDate
+          ? `✅ Pagada el ${d.toLocaleDateString("es-CL")} a las ${d.toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" })}`
+          : "✅ Pagada";
+        noteInput.value = entry.note || "";
+        actionsEl.innerHTML = `
+          <button type="button" class="btn btn-danger" onclick="unmarkCell(${num})">Desmarcar</button>
+          <button type="button" class="btn btn-primary" onclick="updateCellNote(${num})">Guardar nota</button>
+        `;
+      } else {
+        statusEl.textContent = "Disponible para ahorrar";
+        noteInput.value = "";
+        actionsEl.innerHTML = `
+          <button type="button" class="btn btn-secondary" onclick="closeModal('cellModalBackdrop')">Cancelar</button>
+          <button type="button" class="btn btn-primary" onclick="markCellPaid(${num})">✓ Marcar pagada</button>
+        `;
+      }
+
+      document.getElementById("cellModalBackdrop").classList.add("open");
+    }
+
+    function markCellPaid(num) {
+      const note = document.getElementById("cellModalNote").value.trim();
+      const prevPct = (getSavedTotal() / getGoalTotal()) * 100;
+      state.paid[num] = {
+        date: new Date().toISOString(),
+        note
+      };
+      highlightedCells.delete(num);
+      if (highlightedCells.size === 0) {
+        document.getElementById("clearHighlightBtn").style.display = "none";
+      }
+      saveState();
+      closeModal("cellModalBackdrop");
+      renderAll();
+
+      const newPct = (getSavedTotal() / getGoalTotal()) * 100;
+      showToast(`✅ ¡Casilla #${num} (${formatCLP(num * state.multiplier)}) guardada!`);
+      launchConfetti(newPct >= 100 || Math.floor(newPct / 25) > Math.floor(prevPct / 25) ? 90 : 35);
+    }
+
+    function updateCellNote(num) {
+      if (!state.paid[num]) return;
+      state.paid[num].note = document.getElementById("cellModalNote").value.trim();
+      saveState();
+      closeModal("cellModalBackdrop");
+      renderAll();
+      showToast("📝 Nota actualizada");
+    }
+
+    function unmarkCell(num) {
+      delete state.paid[num];
+      saveState();
+      closeModal("cellModalBackdrop");
+      renderAll();
+      showToast(`Casilla #${num} liberada`);
+    }
+
+    function handleSuggest() {
+      const rawVal = Number(document.getElementById("suggesterInput").value);
+      const listEl = document.getElementById("suggestionsList");
+      if (!rawVal || rawVal <= 0) {
+        listEl.innerHTML = "";
+        return;
+      }
+
+      const targetUnits = Math.floor(rawVal / state.multiplier);
+      if (targetUnits < 1) {
+        listEl.innerHTML = `<div style="font-size:12px; color:var(--text-muted);">El monto mínimo es ${formatCLP(state.multiplier)} (Casilla #1).</div>`;
+        return;
+      }
+
+      const free = [];
+      for (let i = 1; i <= state.count; i++) {
+        if (!state.paid[i]) free.push(i);
+      }
+      const freeSet = new Set(free);
+      const combos = [];
+
+      if (freeSet.has(targetUnits)) {
+        combos.push([targetUnits]);
+      }
+
+      for (let i = 0; i < free.length && combos.length < 4; i++) {
+        const a = free[i];
+        const b = targetUnits - a;
+        if (b > a && freeSet.has(b)) {
+          combos.push([a, b]);
+        }
+      }
+
+      for (let i = 0; i < free.length && combos.length < 5; i++) {
+        for (let j = i + 1; j < free.length && combos.length < 5; j++) {
+          const c = targetUnits - free[i] - free[j];
+          if (c > free[j] && freeSet.has(c)) {
+            combos.push([free[i], free[j], c]);
+          }
+        }
+      }
+
+      if (combos.length === 0) {
+        const lower = free.filter((n) => n <= targetUnits);
+        if (lower.length > 0) {
+          combos.push([lower[lower.length - 1]]);
+        }
+      }
+
+      if (combos.length === 0) {
+        listEl.innerHTML = `<div style="font-size:12px; color:var(--text-muted);">No quedan casillas libres iguales o menores a ${formatCLP(rawVal)}.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = combos
+        .map((combo, idx) => {
+          const sum = combo.reduce((acc, n) => acc + n * state.multiplier, 0);
+          const labels = combo.map((n) => `#${n}`).join(" + ");
+          const serialized = JSON.stringify(combo);
+          return `
+            <div class="suggestion-item" id="sug-${idx}">
+              <div>
+                <strong>Casilla ${labels}</strong>
+                <div style="font-size:11px; color:var(--text-muted);">Total: ${formatCLP(sum)}</div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick='highlightCombo(${serialized}, ${idx})'>Ver</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick='applyCombo(${serialized})'>Marcar</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function highlightCombo(combo, idx) {
+      highlightedCells = new Set(combo);
+      document.getElementById("clearHighlightBtn").style.display = "inline-flex";
+      document.querySelectorAll(".suggestion-item").forEach((el) => el.classList.remove("active-hl"));
+      const activeItem = document.getElementById(`sug-${idx}`);
+      if (activeItem) activeItem.classList.add("active-hl");
+      renderGrid();
+      const firstEl = document.getElementById(`cell-${combo[0]}`);
+      if (firstEl) firstEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function clearHighlights() {
+      highlightedCells.clear();
+      document.getElementById("clearHighlightBtn").style.display = "none";
+      document.getElementById("suggesterInput").value = "";
+      document.getElementById("suggestionsList").innerHTML = "";
+      renderGrid();
+    }
+
+    function applyCombo(combo) {
+      const now = new Date().toISOString();
+      let total = 0;
+      combo.forEach((num) => {
+        state.paid[num] = { date: now, note: "Sugerencia rápida" };
+        total += num * state.multiplier;
+      });
+      clearHighlights();
+      saveState();
+      renderAll();
+      showToast(`🎉 ¡${combo.length} ${combo.length === 1 ? "casilla marcada" : "casillas marcadas"} (${formatCLP(total)})!`);
+      launchConfetti(55);
+    }
+
+    function renderHistory() {
+      const listEl = document.getElementById("historyList");
+      const query = (document.getElementById("historySearch")?.value || "").toLowerCase().trim();
+
+      const items = Object.entries(state.paid)
+        .map(([k, v]) => ({ num: Number(k), ...(v || {}) }))
+        .filter((item) => item.num >= 1 && item.num <= state.count)
+        .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0))
+        .filter((item) => {
+          if (!query) return true;
+          const amountStr = String(item.num * state.multiplier);
+          return (
+            String(item.num).includes(query) ||
+            amountStr.includes(query) ||
+            (item.note || "").toLowerCase().includes(query)
+          );
+        });
+
+      if (items.length === 0) {
+        listEl.innerHTML = `<div class="empty-state">Aún no hay aportes registrados. ¡Toca una casilla en el tablero para comenzar!</div>`;
+        return;
+      }
+
+      listEl.innerHTML = items
+        .map((item) => {
+          const d = new Date(item.date);
+          const validDate = !Number.isNaN(d.getTime());
+          const dateLabel = validDate
+            ? d.toLocaleDateString("es-CL", { day: "2-digit", month: "short", year: "numeric" })
+            : "Registrado";
+          const timeLabel = validDate
+            ? d.toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" })
+            : "";
+          return `
+            <div class="history-item" onclick="openCellModal(${item.num})" style="cursor:pointer;">
+              <div class="history-badge">#${item.num}</div>
+              <div class="history-info">
+                <div class="history-title">Casilla #${item.num}</div>
+                <div class="history-meta">${dateLabel}${timeLabel ? " · " + timeLabel : ""}${item.note ? " · " + escapeHtml(item.note) : ""}</div>
+              </div>
+              <div class="history-amount">+${formatCLP(item.num * state.multiplier)}</div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderStats(streaks, saved, paidCount, goal) {
+      document.getElementById("statStreak").textContent = `${streaks.current} ${streaks.current === 1 ? "día" : "días"}`;
+      document.getElementById("statBestStreak").textContent = `${streaks.best} ${streaks.best === 1 ? "día" : "días"}`;
+      document.getElementById("statAvg").textContent = paidCount > 0 ? formatCLP(saved / paidCount) : "$0";
+
+      const etaEl = document.getElementById("statEta");
+      if (paidCount === 0) {
+        etaEl.textContent = "Marca tu 1ª casilla";
+      } else if (paidCount >= state.count) {
+        etaEl.textContent = "¡Meta cumplida! 🎉";
+      } else {
+        const timestamps = Object.entries(state.paid)
+          .filter(([k]) => Number(k) <= state.count)
+          .map(([, v]) => new Date(v?.date || 0).getTime())
+          .filter((t) => Number.isFinite(t) && t > 0);
+        if (timestamps.length === 0) {
+          etaEl.textContent = "En progreso";
+        } else {
+          const firstTs = Math.min(...timestamps);
+          const daysElapsed = Math.max(1, (Date.now() - firstTs) / 86400000);
+          const ratePerDay = paidCount / daysElapsed;
+          const daysLeft = Math.ceil((state.count - paidCount) / ratePerDay);
+          const etaDate = new Date(Date.now() + daysLeft * 86400000);
+          etaEl.textContent = etaDate.toLocaleDateString("es-CL", { day: "numeric", month: "short", year: "numeric" });
+        }
+      }
+
+      const third = Math.ceil(state.count / 3);
+      const tiers = [
+        { name: `Suaves (1 – ${third})`, min: 1, max: third },
+        { name: `Medias (${third + 1} – ${third * 2})`, min: third + 1, max: third * 2 },
+        { name: `Altas (${third * 2 + 1} – ${state.count})`, min: third * 2 + 1, max: state.count }
+      ];
+
+      document.getElementById("tierStatsContainer").innerHTML = tiers
+        .map((t) => {
+          let totalInTier = 0;
+          let paidInTier = 0;
+          for (let i = t.min; i <= t.max; i++) {
+            totalInTier++;
+            if (state.paid[i]) paidInTier++;
+          }
+          const pct = totalInTier > 0 ? Math.round((paidInTier / totalInTier) * 100) : 0;
+          return `
+            <div class="tier-row">
+              <div class="tier-head">
+                <span>${t.name}</span>
+                <span>${paidInTier} / ${totalInTier} (${pct}%)</span>
+              </div>
+              <div class="tier-bar-bg">
+                <div class="tier-bar-fill" style="width:${pct}%"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function shareProgress() {
+      const saved = getSavedTotal();
+      const goal = getGoalTotal();
+      const paid = getPaidCount();
+      const pct = goal > 0 ? ((saved / goal) * 100).toFixed(1) : "0.0";
+      const text = `💰 Mi avance en el Reto de las ${state.count} Casillas: llevo ${formatCLP(saved)} ahorrados (${pct}% · ${paid}/${state.count} casillas).`;
+
+      if (window.AndroidBridge && typeof window.AndroidBridge.shareText === "function") {
+        window.AndroidBridge.shareText(text);
+      } else if (navigator.share) {
+        navigator.share({ title: "Reto 100 Casillas", text }).catch(() => {});
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast("📋 Resumen copiado al portapapeles");
+        }).catch(() => {
+          showToast(text);
+        });
+      } else {
+        showToast(text);
+      }
+    }
+
+    function syncSettingsUI() {
+      document.getElementById("settingMultiplier").value = state.multiplier;
+      document.getElementById("settingCount").value = state.count;
+      document.getElementById("settingGoalPreview").textContent =
+        `Meta total con ${state.count} casillas: ${formatCLP(getGoalTotal())}`;
+      document.getElementById("settingReminderEnabled").checked = state.reminder.enabled;
+      document.getElementById("settingReminderStart").value = state.reminder.start || "08:00";
+      document.getElementById("settingReminderEnd").value = state.reminder.end || "21:00";
+      document.getElementById("settingDarkMode").checked = state.darkMode;
+    }
+
+    function setMultiplierPreset(val) {
+      document.getElementById("settingMultiplier").value = val;
+      saveSettingsFromInputs();
+    }
+
+    function setCountPreset(val) {
+      document.getElementById("settingCount").value = val;
+      saveSettingsFromInputs();
+    }
+
+    function saveSettingsFromInputs() {
+      const mult = Math.max(1, Math.round(Number(document.getElementById("settingMultiplier").value) || 200));
+      const cnt = Math.min(500, Math.max(10, Math.round(Number(document.getElementById("settingCount").value) || 100)));
+      const remEnabled = document.getElementById("settingReminderEnabled").checked;
+      const remStart = document.getElementById("settingReminderStart").value || "08:00";
+      const remEnd = document.getElementById("settingReminderEnd").value || "21:00";
+
+      const rangeChanged = remStart !== state.reminder.start || remEnd !== state.reminder.end;
+
+      state.multiplier = mult;
+      state.count = cnt;
+      state.reminder.enabled = remEnabled;
+      state.reminder.start = remStart;
+      state.reminder.end = remEnd;
+
+      saveState();
+      ensureDailyRandomReminder(rangeChanged);
+      renderAll();
+      showToast("⚙️ Configuración guardada");
+    }
+
+    function toggleDarkMode(enabled) {
+      state.darkMode = Boolean(enabled);
+      document.body.classList.toggle("dark", state.darkMode);
+      document.getElementById("metaThemeColor").setAttribute("content", state.darkMode ? "#1e293b" : "#0f766e");
+      saveState();
+    }
+
+    function exportBackup() {
+      triggerDownload(
+        `respaldo_reto100_${getTodayStr()}.json`,
+        "application/json",
+        JSON.stringify(state, null, 2)
+      );
+      showToast("⬇️ Respaldo JSON descargado");
+    }
+
+    function importBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || typeof parsed !== "object" || !parsed.paid || typeof parsed.paid !== "object") {
+            throw new Error("Formato inválido");
+          }
+          state = {
+            ...cloneObj(defaultState),
+            ...parsed,
+            paid: parsed.paid,
+            reminder: { ...cloneObj(defaultState.reminder), ...(parsed.reminder || {}) }
+          };
+          saveState();
+          toggleDarkMode(state.darkMode);
+          ensureDailyRandomReminder(false);
+          renderAll();
+          showToast("✅ Respaldo restaurado correctamente");
+        } catch (err) {
+          showToast("❌ Archivo de respaldo no válido");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function resetAllProgress() {
+      if (!confirm("¿Seguro que deseas borrar todas las casillas pagadas y reiniciar desde $0?")) return;
+      state.paid = {};
+      highlightedCells.clear();
+      saveState();
+      renderAll();
+      showToast("🗑️ Progreso reiniciado");
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+      document.getElementById(`tab-${tabName}`).classList.add("active");
+      document.querySelector(`.nav-btn[data-tab="${tabName}"]`).classList.add("active");
+    }
+
+    function openReminderModal() {
+      updateReminderUI();
+      document.getElementById("reminderModalBackdrop").classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function closeModalOnBackdrop(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove("show"), 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[m]));
+    }
+
+    function launchConfetti(count = 40) {
+      const canvas = document.getElementById("confettiCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#10b981", "#f59e0b", "#14b8a6", "#3b82f6", "#ec4899"];
+      const particles = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: -10 - Math.random() * 80,
+        r: 4 + Math.random() * 5,
+        dx: (Math.random() - 0.5) * 4,
+        dy: 3 + Math.random() * 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        tilt: Math.random() * 10
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach((p) => {
+          p.x += p.dx;
+          p.y += p.dy;
+          p.tilt += 0.15;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x + Math.sin(p.tilt) * 4, p.y, p.r, p.r * 1.4);
+        });
+        frames++;
+        if (frames < 95) {
+          requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      draw();
+    }
+
+    function bootApp() {
+      toggleDarkMode(state.darkMode);
+      ensureDailyRandomReminder(false);
+      renderAll();
+      startReminderWatcher();
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", bootApp);
+    } else {
+      bootApp();
+    }
+  </script>
+</body>
+</html>
