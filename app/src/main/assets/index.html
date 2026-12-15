@@ -1416,8 +1416,7 @@
         "END:VALARM",
         "END:VEVENT",
         "END:VCALENDAR"
-      ].join("
-");
+      ].join("\n");
 
       triggerDownload(`recordatorio_ahorro_${today}.ics`, "text/calendar;charset=utf-8", ics);
       showToast("📅 Archivo .ics descargado. Ábrelo para agendar la alarma.");
